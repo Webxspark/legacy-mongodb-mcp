@@ -86,11 +86,40 @@ The server is configured via environment variables:
 
 ### Prerequisites
 
-- Python 3.10+ (for local installation)
+- Python 3.10+ (CI-tested on Python 3.10–3.15)
 - Docker (for containerized usage)
 - Access to a MongoDB instance (version 2.6 - 3.6 recommended)
 
-### Option 1: Docker (Recommended)
+The `pymongo<4` cap preserves compatibility with legacy MongoDB deployments; `mcp<2` keeps the FastMCP API used by this server. PyMongo 3.x is an end-of-life driver and is affected by [CVE-2024-5629](https://nvd.nist.gov/vuln/detail/CVE-2024-5629); read-only access does not mitigate malformed BSON responses. Connect only to trusted MongoDB servers.
+
+### Option 1: PyPI with `uvx`
+
+Install and run the stdio MCP server directly from PyPI (Python 3.10+):
+
+```bash
+uvx legacy-mongodb-mcp
+```
+
+VS Code / Cursor MCP configuration:
+
+```json
+{
+  "servers": {
+    "legacy-mongodb": {
+      "command": "uvx",
+      "args": ["legacy-mongodb-mcp"],
+      "env": {
+        "MDB_MCP_CONNECTION_STRING": "mongodb://user:password@localhost:27017/mydb?authSource=admin",
+        "MDB_MCP_READ_ONLY": "true"
+      }
+    }
+  }
+}
+```
+
+Keep the connection string in the MCP client's environment or secret store; do not commit credentials.
+
+### Option 2: Docker (Recommended)
 
 Pull and run the pre-built Docker image:
 
@@ -119,16 +148,20 @@ docker run --rm -i \
   legacy-mongodb-mcp
 ```
 
-### Option 2: Local Installation
+### Option 3: Local Installation
 
 ```bash
 # Clone the repository
 git clone https://github.com/Webxspark/legacy-mongodb-mcp.git
 cd legacy-mongodb-mcp
 
-# Install dependencies
-pip install -r requirements.txt
+# Install the packaged console command
+python -m pip install .
 ```
+
+### Release publishing (maintainers)
+
+Publishing runs after a GitHub Release is published. Before the first release, configure a PyPI Trusted Publisher for `Webxspark/legacy-mongodb-mcp`, workflow `publish.yml`, and GitHub environment `pypi`. The workflow uses OIDC and does not require a long-lived PyPI token. See [PyPI's Trusted Publishing setup](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
 
 ## Usage
 
@@ -165,8 +198,8 @@ Add to your `.vscode/mcp.json`:
 {
     "servers": {
         "legacy-mongodb": {
-            "command": "python",
-            "args": ["src/server.py"],
+            "command": "legacy-mongodb-mcp",
+            "args": [],
             "env": {
                 "MDB_MCP_CONNECTION_STRING": "mongodb://user:password@localhost:27017",
                 "MDB_MCP_READ_ONLY": "true",
@@ -184,7 +217,7 @@ Or with `uv`:
     "servers": {
         "legacy-mongodb": {
             "command": "uv",
-            "args": ["run", "--with", "mcp", "--with", "pymongo", "python", "src/server.py"],
+            "args": ["run", "--project", "/path/to/legacy-mongodb-mcp", "legacy-mongodb-mcp"],
             "env": {
                 "MDB_MCP_CONNECTION_STRING": "mongodb://user:password@localhost:27017"
             }
@@ -200,7 +233,7 @@ Test your configuration without starting the server:
 ```bash
 # Local
 export MDB_MCP_CONNECTION_STRING="mongodb://localhost:27017"
-python src/server.py --dry-run
+legacy-mongodb-mcp --dry-run
 
 # Docker
 docker run --rm -i \
