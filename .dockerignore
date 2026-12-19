@@ -3,7 +3,6 @@
 .gitignore
 
 # Documentation
-README.md
 LICENSE
 
 # Docker (don't include in build context)

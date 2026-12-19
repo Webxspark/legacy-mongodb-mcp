@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 
 def test_explain_argument_parsing():
     """Test that explain correctly parses array-format arguments."""
-    from server import explain, mongo_conn, config
+    from legacy_mongodb_mcp.server import explain, mongo_conn, config
     
     # Mock setup would go here - for now just test the parsing logic
     test_cases = [

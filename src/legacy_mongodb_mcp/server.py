@@ -58,14 +58,14 @@ class Config:
                 "\n"
                 "Usage:\n"
                 "  export MDB_MCP_CONNECTION_STRING='mongodb://user:pass@host:port/db'\n"
-                "  python src/server.py\n"
+                "  legacy-mongodb-mcp\n"
                 "\n"
                 "Or in VS Code mcp.json:\n"
                 '  {\n'
                 '    "servers": {\n'
                 '      "legacy-mongodb": {\n'
-                '        "command": "python",\n'
-                '        "args": ["src/server.py"],\n'
+                '        "command": "legacy-mongodb-mcp",\n'
+                '        "args": [],\n'
                 '        "env": {\n'
                 '          "MDB_MCP_CONNECTION_STRING": "mongodb://..."\n'
                 '        }\n'
@@ -1151,7 +1151,7 @@ Environment Variables:
 
 Example:
   export MDB_MCP_CONNECTION_STRING="mongodb://localhost:27017"
-  python src/server.py
+  legacy-mongodb-mcp
         """
     )
     parser.add_argument(
